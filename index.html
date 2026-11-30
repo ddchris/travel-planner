@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅遊行程規劃器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 31C9 22 6 17 6 12a10 10 0 0 1 20 0c0 5-3 10-10 19z' fill='%230f766e'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <meta name="description" content="選擇國家、地區、日期與偏好，依季節、天氣與景點位置自動排出每日行程。">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>旅遊行程規劃器</h1>
+        <p>依季節、天氣與景點位置，自動排出每日路線、午晚餐與住宿建議</p>
+      </div>
+    </div>
+  </header>
+
+  <div id="file-warning" class="banner" hidden>
+    這個頁面需要透過網頁伺服器開啟（直接雙擊 HTML 檔無法載入程式）。請在資料夾中執行 <code>npx serve</code> 或 <code>python -m http.server</code>，再用瀏覽器開啟顯示的網址。
+  </div>
+
+  <main class="layout">
+    <form id="trip-form" class="panel trip-form" novalidate>
+      <h2>行程設定</h2>
+
+      <label class="field">
+        <span class="label">國家／地區</span>
+        <select id="country" required></select>
+      </label>
+
+      <div class="field region-field">
+        <label class="label" for="region">目的地城市</label>
+        <input id="region" type="text" autocomplete="off" spellcheck="false" placeholder="例如：京都、首爾、巴黎"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="region-list">
+        <ul id="region-list" class="suggestions" role="listbox" hidden></ul>
+        <p id="region-hint" class="hint">輸入後稍候 1 秒會出現建議清單</p>
+      </div>
+
+      <div class="row">
+        <label class="field">
+          <span class="label">出發日期</span>
+          <input id="start" type="date" required>
+        </label>
+        <label class="field">
+          <span class="label">回程日期</span>
+          <input id="end" type="date" required>
+        </label>
+      </div>
+      <p id="date-hint" class="hint"></p>
+
+      <div class="row">
+        <label class="field">
+          <span class="label">成人</span>
+          <input id="adults" type="number" min="1" max="30" step="1" value="2" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span class="label">兒童</span>
+          <input id="children" type="number" min="0" max="30" step="1" value="0" inputmode="numeric">
+        </label>
+      </div>
+
+      <fieldset class="field">
+        <legend class="label">旅遊偏好 <small>（可複選）</small></legend>
+        <div id="prefs" class="chips"></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="label">行程步調</legend>
+        <div id="pace" class="segmented"></div>
+      </fieldset>
+
+      <ul id="errors" class="errors" role="alert" hidden></ul>
+
+      <button id="submit" class="primary" type="submit">規劃行程</button>
+      <ol id="progress" class="progress" aria-live="polite" hidden></ol>
+    </form>
+
+    <section class="results">
+      <div class="map-wrap">
+        <div id="map" class="map" role="region" aria-label="行程地圖"></div>
+      </div>
+      <div id="itinerary" class="panel itinerary" aria-live="polite">
+        <div class="empty-state">
+          <h2>還沒有行程</h2>
+          <p>在左側選擇國家、輸入目的地城市與日期，再按「規劃行程」。</p>
+          <p class="muted">景點、餐廳與住宿來自 OpenStreetMap，天氣來自 Open-Meteo，全部免費、不需註冊。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    地圖與地點資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 貢獻者</a>（ODbL）·
+    天氣 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0）·
+    地點搜尋 <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> / <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> ·
+    路線 <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a> ·
+    景點查詢 <a href="https://overpass-api.de/" target="_blank" rel="noopener">Overpass API</a>
+  </footer>
+
+  <script>
+    if (location.protocol === 'file:') document.getElementById('file-warning').hidden = false
+  </script>
+</body>
+</html>
