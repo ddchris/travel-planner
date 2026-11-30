@@ -6,6 +6,32 @@
   <title>旅遊行程規劃器</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 31C9 22 6 17 6 12a10 10 0 0 1 20 0c0 5-3 10-10 19z' fill='%230f766e'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
   <meta name="description" content="選擇國家、地區、日期與偏好，依季節、天氣與景點位置自動排出每日行程。">
+  <script>
+    (() => {
+      const KEY = 'travel-planner-theme'
+      const system = matchMedia('(prefers-color-scheme: dark)')
+      const root = document.documentElement
+      const apply = (theme) => {
+        root.dataset.theme = theme
+        const btn = document.getElementById('theme-toggle')
+        if (btn) btn.textContent = theme === 'dark' ? '☀️ 淺色' : '🌙 深色'
+      }
+      const current = () => localStorage.getItem(KEY) ?? (system.matches ? 'dark' : 'light')
+      apply(current())
+      system.addEventListener('change', () => apply(current()))
+      document.addEventListener('DOMContentLoaded', () => {
+        apply(current())
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+          localStorage.setItem(KEY, next)
+          apply(next)
+        })
+      })
+      let beforePrint
+      addEventListener('beforeprint', () => { beforePrint = root.dataset.theme; root.dataset.theme = 'light' })
+      addEventListener('afterprint', () => { root.dataset.theme = beforePrint })
+    })()
+  </script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -19,6 +45,7 @@
         <h1>旅遊行程規劃器</h1>
         <p>依季節、天氣與景點位置，自動排出每日路線、午晚餐與住宿建議</p>
       </div>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切換深色或淺色模式">🌙 深色</button>
     </div>
   </header>
 
