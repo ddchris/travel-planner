@@ -9,16 +9,14 @@
   <script>
     (() => {
       const KEY = 'travel-planner-theme'
-      const system = matchMedia('(prefers-color-scheme: dark)')
       const root = document.documentElement
       const apply = (theme) => {
         root.dataset.theme = theme
         const btn = document.getElementById('theme-toggle')
         if (btn) btn.textContent = theme === 'dark' ? '☀️ 淺色' : '🌙 深色'
       }
-      const current = () => localStorage.getItem(KEY) ?? (system.matches ? 'dark' : 'light')
+      const current = () => localStorage.getItem(KEY) ?? 'dark'
       apply(current())
-      system.addEventListener('change', () => apply(current()))
       document.addEventListener('DOMContentLoaded', () => {
         apply(current())
         document.getElementById('theme-toggle').addEventListener('click', () => {
